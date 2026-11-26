@@ -3,33 +3,33 @@ import Combine
 import WatchKit
 
 enum HapticIntensity: String, CaseIterable, Identifiable {
-    case low
+    case click
     case medium
-    case high
+    case directionUp
 
     var id: Self { self }
 
     var arcCount: Int {
         switch self {
-        case .low: DesignSystem.Haptics.lowArcCount
+        case .click: DesignSystem.Haptics.lowArcCount
         case .medium: DesignSystem.Haptics.mediumArcCount
-        case .high: DesignSystem.Haptics.highArcCount
+        case .directionUp: DesignSystem.Haptics.highArcCount
         }
     }
 
     var title: String {
         switch self {
-        case .low: L10n.hapticIntensityLow
+        case .click: L10n.hapticIntensityLow
         case .medium: L10n.hapticIntensityMedium
-        case .high: L10n.hapticIntensityHigh
+        case .directionUp: L10n.hapticIntensityHigh
         }
     }
 
     var watchKitType: WKHapticType {
         switch self {
-        case .low: .click
+        case .click: .click
         case .medium: .start
-        case .high: .directionUp
+        case .directionUp: .directionUp
         }
     }
 }
@@ -41,22 +41,27 @@ final class MetronomeViewModel: ObservableObject {
     @Published private(set) var isPlaying = false
     @Published private(set) var beat = DesignSystem.Tempo.firstBeatIndex
     @Published private(set) var hapticPulseCount = DesignSystem.Haptics.initialPulseCount
-    @Published var mode: PracticeMode = .free
+    @Published private(set) var mode: PracticeMode = .free
     @Published private(set) var elapsedSeconds = DesignSystem.Tempo.initialElapsedSeconds
     @Published private(set) var isSoundEnabled = DesignSystem.Preferences.defaultEnabled
     @Published private(set) var soundVolume = DesignSystem.Audio.defaultVolume
     @Published private(set) var isHapticsEnabled = DesignSystem.Preferences.defaultEnabled
     @Published private(set) var selectedHapticIntensity = DesignSystem.Haptics.defaultIntensity
+    @Published private(set) var accentsEnabled = false
+    @Published var showPaywall = false
+    let purchases = PurchaseService()
 
     private var pulseTask: Task<Void, Never>?
     private var pulseGeneration = 0
     private var hapticPreviewTask: Task<Void, Never>?
     private var phaseStart = Date()
     private var baseBPM = DesignSystem.Tempo.initialBPM
+    private var pulseNumber = 0
     private var lastTap = Date.distantPast
     private let audioPlayer = AudioClickPlayer()
     private var audioSessionIsReady = false
     private var audioSessionGeneration = 0
+    private var purchaseObservation: AnyCancellable?
 
     enum PracticeMode: CaseIterable, Identifiable {
         case free
@@ -91,6 +96,7 @@ final class MetronomeViewModel: ObservableObject {
     }
 
     init() {
+        purchaseObservation = purchases.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
         if let savedSoundPreference = UserDefaults.standard.object(forKey: DesignSystem.Preferences.soundEnabledKey) as? Bool {
             isSoundEnabled = savedSoundPreference
         }
@@ -105,14 +111,17 @@ final class MetronomeViewModel: ObservableObject {
         }
         if let savedHapticIntensity = UserDefaults.standard.string(forKey: DesignSystem.Preferences.hapticIntensityKey),
            let intensity = HapticIntensity(rawValue: savedHapticIntensity) {
-            selectedHapticIntensity = intensity
+            selectedHapticIntensity = intensity == .medium || purchases.isPro ? intensity : .medium
         }
+        accentsEnabled = UserDefaults.standard.bool(forKey: "metronome.settings.accentsEnabled") && purchases.isPro
         audioPlayer.setVolume(Float(soundVolume))
     }
 
     func start() {
         guard !isPlaying else { return }
+        guard mode == .free || purchases.isPro else { showPaywall = true; return }
         baseBPM = bpm
+        pulseNumber = 0
         elapsedSeconds = DesignSystem.Tempo.initialElapsedSeconds
         beat = DesignSystem.Tempo.firstBeatIndex
 
@@ -169,19 +178,37 @@ final class MetronomeViewModel: ObservableObject {
         pulseTask?.cancel()
         pulseTask = nil
         isPlaying = false
+        bpm = baseBPM
         stopAudioSession()
     }
 
+    func selectMode(_ newMode: PracticeMode) {
+        guard newMode == .free || purchases.isPro else { showPaywall = true; return }
+        guard !isPlaying else { return }
+        mode = newMode
+    }
+
+    func setAccentsEnabled(_ enabled: Bool) {
+        guard purchases.isPro else { showPaywall = true; return }
+        accentsEnabled = enabled
+        UserDefaults.standard.set(enabled, forKey: "metronome.settings.accentsEnabled")
+    }
+
+    func restorePurchases() { Task { await purchases.restore() } }
+
     func adjustTempo(by amount: Int) {
+        guard !isPlaying else { return }
         bpm = min(DesignSystem.Tempo.maximumBPM, max(DesignSystem.Tempo.minimumBPM, bpm + amount))
     }
 
     func setTempo(_ newTempo: Int) {
+        guard !isPlaying else { return }
         bpm = min(DesignSystem.Tempo.maximumBPM, max(DesignSystem.Tempo.minimumBPM, newTempo))
     }
 
     func setSoundEnabled(_ enabled: Bool) {
         guard isSoundEnabled != enabled else { return }
+        guard enabled || purchases.isPro else { showPaywall = true; return }
         isSoundEnabled = enabled
         UserDefaults.standard.set(enabled, forKey: DesignSystem.Preferences.soundEnabledKey)
         guard isPlaying else { return }
@@ -210,12 +237,13 @@ final class MetronomeViewModel: ObservableObject {
     }
 
     func selectHapticIntensity(_ intensity: HapticIntensity) {
-        guard isHapticsEnabled, !isPlaying else { return }
+        guard intensity == .medium || purchases.isPro else { showPaywall = true; return }
+        guard !isPlaying else { return }
         if selectedHapticIntensity != intensity {
             selectedHapticIntensity = intensity
             UserDefaults.standard.set(intensity.rawValue, forKey: DesignSystem.Preferences.hapticIntensityKey)
         }
-        testHaptics()
+        if isHapticsEnabled { testHaptics() }
     }
 
     func testHaptics() {
@@ -253,25 +281,24 @@ final class MetronomeViewModel: ObservableObject {
         guard isPlaying else { return }
         elapsedSeconds = Int(Date().timeIntervalSince(phaseStart))
 
-        if mode == .ramp {
-            let rampSteps = elapsedSeconds / DesignSystem.Practice.rampIntervalSeconds
-            bpm = min(
-                DesignSystem.Tempo.maximumBPM,
-                baseBPM + rampSteps * DesignSystem.Practice.rampIncreaseBPM
-            )
-        }
-
-        let shouldClick: Bool
-        if mode == .silence {
-            let phase = elapsedSeconds / DesignSystem.Practice.silencePhaseSeconds
-            shouldClick = phase.isMultiple(of: DesignSystem.Practice.silencePhasesPerCycle)
-        } else {
-            shouldClick = true
-        }
+        pulseNumber += 1
+        let event = BeatEvent.make(
+            beatNumber: pulseNumber,
+            initialBPM: baseBPM,
+            mode: mode == .ramp ? .progressive : (mode == .silence ? .silence : .free),
+            beatsPerMeasure: beatsPerBar
+        )
+        bpm = event.bpm
+        let shouldClick = event.isActive
 
         if shouldClick {
             if isHapticsEnabled {
-                playSelectedHaptic()
+                if accentsEnabled && event.isAccent {
+                    WKInterfaceDevice.current().play(.notification)
+                    hapticPulseCount += DesignSystem.Haptics.pulseIncrement
+                } else {
+                    playSelectedHaptic()
+                }
             }
             if isSoundEnabled, audioSessionIsReady {
                 audioPlayer.play(from: DesignSystem.Audio.playbackStartTime)

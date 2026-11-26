@@ -12,8 +12,10 @@
 		50D5C3A31811EC78423C1650 /* Pulsation Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = AF38E3BA8B1995A05AF9497E /* Pulsation Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		58A5691845EEC3901E8C34A1 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF96DBE546E2A58FCE841787 /* HomeView.swift */; };
 		B2F632BC4EBBFD01D85C7454 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 880BABB4842A257A60CEFDB0 /* Assets.xcassets */; };
+		C4394F711A741EA57806E618 /* PurchaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD422F3716E9470264BDB41A /* PurchaseService.swift */; };
 		C4B07AC09A5D17C19AF46508 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AB3DE16971D6F9CCC9A3110 /* DesignSystem.swift */; };
 		C9707BF7CCCA191DC42555CC /* click.wav in Resources */ = {isa = PBXBuildFile; fileRef = 16CD6C8B472AF0CAB19D52C7 /* click.wav */; };
+		D0738DE55F3B73656BD876C1 /* MetronomeRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE2AD5F0BA07D0B1B7F5C7B5 /* MetronomeRules.swift */; };
 		F453914C399B8A4A0F23FBBB /* MetronomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FFD41B212A7DD6FFF8C5B94 /* MetronomeViewModel.swift */; };
 /* End PBXBuildFile section */
 
@@ -48,9 +50,12 @@
 		7FFD41B212A7DD6FFF8C5B94 /* MetronomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetronomeViewModel.swift; sourceTree = "<group>"; };
 		880BABB4842A257A60CEFDB0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9AB3DE16971D6F9CCC9A3110 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		A11D4B1BD433C2A0AB8E3345 /* Pulsation.storekit */ = {isa = PBXFileReference; path = Pulsation.storekit; sourceTree = "<group>"; };
 		AF38E3BA8B1995A05AF9497E /* Pulsation Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Pulsation Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BF96DBE546E2A58FCE841787 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		DD422F3716E9470264BDB41A /* PurchaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseService.swift; sourceTree = "<group>"; };
 		E2FD3568E900D9AC25F50E28 /* PulsationApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulsationApp.swift; sourceTree = "<group>"; };
+		EE2AD5F0BA07D0B1B7F5C7B5 /* MetronomeRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetronomeRules.swift; sourceTree = "<group>"; };
 		F9075FEE26732B28D73D8B40 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -73,8 +78,10 @@
 				BF96DBE546E2A58FCE841787 /* HomeView.swift */,
 				70511159E88587F8E3049584 /* Info.plist */,
 				F9075FEE26732B28D73D8B40 /* Localizable.xcstrings */,
+				EE2AD5F0BA07D0B1B7F5C7B5 /* MetronomeRules.swift */,
 				7FFD41B212A7DD6FFF8C5B94 /* MetronomeViewModel.swift */,
 				E2FD3568E900D9AC25F50E28 /* PulsationApp.swift */,
+				DD422F3716E9470264BDB41A /* PurchaseService.swift */,
 			);
 			path = Pulsation;
 			sourceTree = "<group>";
@@ -82,6 +89,7 @@
 		B351E20A2432BE11C219F13E = {
 			isa = PBXGroup;
 			children = (
+				A11D4B1BD433C2A0AB8E3345 /* Pulsation.storekit */,
 				A5825F2058D12949F1DC61EB /* Pulsation */,
 				5E64041D6A03965013A44EB4 /* Products */,
 			);
@@ -195,8 +203,10 @@
 			files = (
 				C4B07AC09A5D17C19AF46508 /* DesignSystem.swift in Sources */,
 				58A5691845EEC3901E8C34A1 /* HomeView.swift in Sources */,
+				D0738DE55F3B73656BD876C1 /* MetronomeRules.swift in Sources */,
 				F453914C399B8A4A0F23FBBB /* MetronomeViewModel.swift in Sources */,
 				1A38C6D0BE5B3E31C9DD7425 /* PulsationApp.swift in Sources */,
+				C4394F711A741EA57806E618 /* PurchaseService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

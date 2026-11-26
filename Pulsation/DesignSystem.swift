@@ -178,4 +178,12 @@ enum L10n {
     static let hapticIntensityLow = String(localized: "haptics.intensity.low")
     static let hapticIntensityMedium = String(localized: "haptics.intensity.medium")
     static let hapticIntensityHigh = String(localized: "haptics.intensity.high")
+    static let settingsAccents = String(localized: "settings.accents")
+    static let proOffer = String(localized: "pro.offer")
+    static let proTitle = String(localized: "pro.title")
+    static let proDescription = String(localized: "pro.description")
+    static let proBuy = String(localized: "pro.buy")
+    static let proRestore = String(localized: "pro.restore")
+    static let proRetry = String(localized: "pro.retry")
+    static let proProductUnavailable = String(localized: "pro.productUnavailable")
 }

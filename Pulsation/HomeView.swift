@@ -12,6 +12,7 @@ struct HomeView: View {
         }
         .tabViewStyle(.verticalPage)
         .onChange(of: viewModel.bpm) { _, value in crownTempo = Double(value) }
+        .sheet(isPresented: $viewModel.showPaywall) { ProPaywallView(viewModel: viewModel) }
     }
 
     private var tempoView: some View {
@@ -56,6 +57,7 @@ struct HomeView: View {
                         .frame(width: DesignSystem.Layout.smallControlWidth, height: DesignSystem.Layout.smallControlHeight)
                 }
                 .tint(DesignSystem.Palette.secondaryControl)
+                .disabled(viewModel.isPlaying)
 
                 Button { viewModel.isPlaying ? viewModel.stop() : viewModel.start() } label: {
                     Image(systemName: viewModel.isPlaying ? DesignSystem.Icons.pause : DesignSystem.Icons.play)
@@ -70,6 +72,7 @@ struct HomeView: View {
                         .frame(width: DesignSystem.Layout.smallControlWidth, height: DesignSystem.Layout.smallControlHeight)
                 }
                 .tint(DesignSystem.Palette.secondaryControl)
+                .disabled(viewModel.isPlaying)
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
@@ -115,11 +118,15 @@ struct HomeView: View {
 
             HStack(spacing: DesignSystem.Layout.modeButtonSpacing) {
                 ForEach(MetronomeViewModel.PracticeMode.allCases) { mode in
-                    Button { viewModel.mode = mode } label: {
-                        Text(mode.badge ?? mode.title)
-                            .font(.system(size: DesignSystem.Layout.modeButtonFont, weight: .bold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, DesignSystem.Layout.modeButtonVerticalPadding)
+                    Button { viewModel.selectMode(mode) } label: {
+                        VStack(spacing: 1) {
+                            Text(mode.title).font(.system(size: DesignSystem.Layout.modeButtonFont, weight: .bold))
+                            if mode != .free && !viewModel.purchases.isPro {
+                                Text("PRO").font(.system(size: 7, weight: .heavy)).foregroundStyle(.yellow)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, DesignSystem.Layout.modeButtonVerticalPadding)
                     }
                     .tint(viewModel.mode == mode ? DesignSystem.Palette.accent : DesignSystem.Palette.secondaryControl)
                 }
@@ -158,6 +165,9 @@ struct HomeView: View {
                             .frame(width: DesignSystem.Layout.settingsIconWidth)
                         Text(L10n.settingsSound)
                             .font(.system(size: DesignSystem.Layout.settingsRowFont, weight: .medium))
+                        if !viewModel.purchases.isPro {
+                            Text("PRO").font(.system(size: 7, weight: .heavy)).foregroundStyle(.yellow)
+                        }
                     }
                 }
                 .tint(DesignSystem.Palette.accent)
@@ -213,6 +223,9 @@ struct HomeView: View {
                                     HapticIntensityIcon(intensity: intensity)
                                     Text(intensity.title)
                                         .font(.system(size: DesignSystem.Layout.settingsIntensityChoiceFont, weight: .semibold))
+                                    if intensity != .medium && !viewModel.purchases.isPro {
+                                        Text("PRO").font(.system(size: 7, weight: .heavy)).foregroundStyle(.yellow)
+                                    }
                                 }
                                 .frame(maxWidth: .infinity)
                                 .frame(minHeight: DesignSystem.Layout.settingsIntensityChoiceMinimumHeight)
@@ -223,9 +236,30 @@ struct HomeView: View {
                                     ? DesignSystem.Palette.accent
                                     : DesignSystem.Palette.secondaryControl
                             )
-                            .disabled(!viewModel.isHapticsEnabled || viewModel.isPlaying)
+                            .disabled(viewModel.isPlaying && (viewModel.purchases.isPro || intensity == .medium))
                         }
                     }
+                }
+
+                Toggle(isOn: Binding(get: { viewModel.accentsEnabled }, set: { viewModel.setAccentsEnabled($0) })) {
+                    HStack(spacing: DesignSystem.Layout.settingsRowSpacing) {
+                        Text(L10n.settingsAccents)
+                        if !viewModel.purchases.isPro {
+                            Text("PRO").font(.system(size: 7, weight: .heavy)).foregroundStyle(.yellow)
+                        }
+                    }
+                }
+                .tint(DesignSystem.Palette.accent)
+
+                Button(L10n.proRestore) { viewModel.restorePurchases() }
+                    .font(.system(size: DesignSystem.Layout.settingsTestButtonFont, weight: .medium))
+                    .buttonStyle(.bordered)
+
+                if !viewModel.purchases.isPro {
+                    Button(L10n.proOffer) { viewModel.showPaywall = true }
+                        .font(.system(size: DesignSystem.Layout.settingsTestButtonFont, weight: .semibold))
+                        .buttonStyle(.borderedProminent)
+                        .tint(DesignSystem.Palette.accent)
                 }
 
                 Button(L10n.settingsTestHaptics) {
@@ -250,6 +284,66 @@ struct HomeView: View {
     private func beatColor(isDownbeat: Bool, isActive: Bool) -> Color {
         if isActive { return DesignSystem.Palette.accent }
         return isDownbeat ? DesignSystem.Palette.inactiveDownbeat : DesignSystem.Palette.inactiveBeat
+    }
+}
+
+private struct ProPaywallView: View {
+    @ObservedObject var viewModel: MetronomeViewModel
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 8) {
+                Text(L10n.proTitle)
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text(L10n.proDescription)
+                    .font(.caption)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if let product = viewModel.purchases.product {
+                    Button("\(L10n.proBuy) · \(product.displayPrice)") {
+                        Task { await viewModel.purchases.purchase() }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(DesignSystem.Palette.accent)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                    if let message = viewModel.purchases.message {
+                        Text(message)
+                            .font(.caption2)
+                            .foregroundStyle(.red)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                } else if viewModel.purchases.isLoadingProduct {
+                    ProgressView()
+                } else {
+                    Text(viewModel.purchases.message ?? L10n.proProductUnavailable)
+                        .font(.caption2)
+                        .foregroundStyle(.red)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Button(L10n.proRetry) {
+                        Task { await viewModel.purchases.loadProduct() }
+                    }
+                    .font(.caption)
+                }
+
+                Button(L10n.proRestore) {
+                    Task { await viewModel.purchases.restore() }
+                }
+                .font(.caption)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 12)
+            .padding(.top, 30)
+            .padding(.bottom, 12)
+        }
+        .scrollIndicators(.hidden)
     }
 }
 
