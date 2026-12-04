@@ -45,12 +45,12 @@
 
 /* Begin PBXFileReference section */
 		16CD6C8B472AF0CAB19D52C7 /* click.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = click.wav; sourceTree = "<group>"; };
-		2FF819686614D8814BF7580F /* Pulsation.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Pulsation.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2FF819686614D8814BF7580F /* Pulsation.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pulsation.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		70511159E88587F8E3049584 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7FFD41B212A7DD6FFF8C5B94 /* MetronomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetronomeViewModel.swift; sourceTree = "<group>"; };
 		880BABB4842A257A60CEFDB0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9AB3DE16971D6F9CCC9A3110 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
-		A11D4B1BD433C2A0AB8E3345 /* Pulsation.storekit */ = {isa = PBXFileReference; path = Pulsation.storekit; sourceTree = "<group>"; };
+		A11D4B1BD433C2A0AB8E3345 /* Pulsation.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Pulsation.storekit; sourceTree = "<group>"; };
 		AF38E3BA8B1995A05AF9497E /* Pulsation Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Pulsation Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BF96DBE546E2A58FCE841787 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		DD422F3716E9470264BDB41A /* PurchaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseService.swift; sourceTree = "<group>"; };
@@ -326,7 +326,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bdt.pulsation;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -344,7 +344,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bdt.pulsation;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
